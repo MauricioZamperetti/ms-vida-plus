@@ -11,8 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('prontuarios', function (Blueprint $table) {
-            $table->dropColumn('data_registro');
+        Schema::table('exames', function (Blueprint $table) {
+            $table->integer('status')->default(1)->after('data_hora'); // 1 = agendado, 2 = finalizado, 3 = cancelado
         });
     }
 
@@ -21,8 +21,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('prontuarios', function (Blueprint $table) {
-            $table->dateTime('data_registro')->nullable();
+        Schema::table('exames', function (Blueprint $table) {
+            $table->dropColumn('status');
         });
     }
 };

@@ -9,6 +9,7 @@ use App\Http\Controllers\ConsultaController;
 use App\Http\Controllers\ExameTipoController;
 use App\Http\Controllers\ExameController;
 use App\Http\Controllers\ProntuarioController;
+use App\Http\Controllers\ReceitaController;
 use App\Http\Controllers\Auth\AuthController;
 
 // Rotas públicas de autenticação
@@ -48,10 +49,19 @@ Route::prefix('v1')->middleware('api_auth')->group(function () {
     Route::post('consultas', [ConsultaController::class, 'store'])->name('consultas.store');
     Route::post('exames', [ExameController::class, 'store'])->name('exames.store');
 
-    // Prontuários - apenas profissionais e admin podem criar/editar
+    // Rotas para atualizar status (pacientes, profissionais e admin com permissões específicas)
+    Route::put('consultas/{consulta}/status', [ConsultaController::class, 'updateStatus'])->name('consultas.updateStatus');
+    Route::put('exames/{exame}/status', [ExameController::class, 'updateStatus'])->name('exames.updateStatus');
+
+    // Receitas - leitura por todos (pacientes veem apenas as suas)
+    Route::get('receitas', [ReceitaController::class, 'index'])->name('receitas.index');
+    Route::get('receitas/{receita}', [ReceitaController::class, 'show'])->name('receitas.show');
+
+    // Prontuários e Receitas - apenas profissionais e admin podem criar
     Route::middleware('role_profissional')->group(function () {
         Route::post('prontuarios', [ProntuarioController::class, 'store'])->name('prontuarios.store');
         Route::put('prontuarios/{prontuario}', [ProntuarioController::class, 'update'])->name('prontuarios.update');
+        Route::post('receitas', [ReceitaController::class, 'store'])->name('receitas.store');
     });
 
     // Operações de escrita - apenas admin

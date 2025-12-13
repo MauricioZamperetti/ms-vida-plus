@@ -75,7 +75,8 @@ class ExameRepository
     {
         $query = $this->model
             ->where('paciente_id', $pacienteId)
-            ->where('data_hora', $dataHora);
+            ->where('data_hora', $dataHora)
+            ->where('status', '!=', 3); // Ignorar cancelados
 
         if ($excludeId) {
             $query->where('id', '!=', $excludeId);

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\StatusAgendamento;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,11 +16,30 @@ class Exame extends Model
         'empresa_id',
         'exame_tipo_id',
         'data_hora',
+        'status',
     ];
 
     protected $casts = [
         'data_hora' => 'datetime',
+        'status' => StatusAgendamento::class,
     ];
+
+    protected $appends = ['status_formatado'];
+
+    /**
+     * Acessor para retornar status formatado
+     */
+    public function getStatusFormatadoAttribute()
+    {
+        if (!$this->status) {
+            return null;
+        }
+
+        return [
+            'id' => $this->status->value,
+            'label' => $this->status->label()
+        ];
+    }
 
     public function paciente(): BelongsTo
     {

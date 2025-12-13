@@ -88,6 +88,7 @@ class ConsultaRepository
      * Verificar se existe conflito de horário para o paciente
      * A consulta dura 1 hora a partir do horário selecionado
      * Ex: Se agendar às 14:00, a consulta vai de 14:00 a 15:00
+     * Ignora consultas canceladas (status = 3)
      */
     public function hasConflictoPaciente($pacienteId, $dataHora, $excludeId = null)
     {
@@ -95,7 +96,8 @@ class ConsultaRepository
         
         $query = $this->model
             ->where('paciente_id', $pacienteId)
-            ->where('data_hora', $dataHoraCarbon);
+            ->where('data_hora', $dataHoraCarbon)
+            ->where('status', '!=', 3); // Ignorar cancelados
 
         if ($excludeId) {
             $query->where('id', '!=', $excludeId);
@@ -108,6 +110,7 @@ class ConsultaRepository
      * Verificar se existe conflito de horário para o profissional
      * A consulta dura 1 hora a partir do horário selecionado
      * Ex: Se agendar às 14:00, a consulta vai de 14:00 a 15:00
+     * Ignora consultas canceladas (status = 3)
      */
     public function hasConflitoProfissional($profissionalId, $dataHora, $excludeId = null)
     {
@@ -115,7 +118,8 @@ class ConsultaRepository
         
         $query = $this->model
             ->where('profissional_id', $profissionalId)
-            ->where('data_hora', $dataHoraCarbon);
+            ->where('data_hora', $dataHoraCarbon)
+            ->where('status', '!=', 3); // Ignorar cancelados
 
         if ($excludeId) {
             $query->where('id', '!=', $excludeId);

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\StatusAgendamento;
 use Illuminate\Database\Eloquent\Model;
 
 class Consulta extends Model
@@ -13,14 +14,33 @@ class Consulta extends Model
         'data_hora',
         'valor',
         'telemedicina',
-        'link'
+        'link',
+        'status'
     ];
 
     protected $casts = [
         'data_hora' => 'datetime',
         'valor' => 'decimal:2',
-        'telemedicina' => 'boolean'
+        'telemedicina' => 'boolean',
+        'status' => StatusAgendamento::class
     ];
+
+    protected $appends = ['status_formatado'];
+
+    /**
+     * Acessor para retornar status formatado
+     */
+    public function getStatusFormatadoAttribute()
+    {
+        if (!$this->status) {
+            return null;
+        }
+
+        return [
+            'id' => $this->status->value,
+            'label' => $this->status->label()
+        ];
+    }
 
     /**
      * Relacionamento com Paciente
@@ -44,5 +64,13 @@ class Consulta extends Model
     public function empresa()
     {
         return $this->belongsTo(Empresa::class);
+    }
+
+    /**
+     * Relacionamento com Receitas
+     */
+    public function receitas()
+    {
+        return $this->hasMany(Receita::class);
     }
 }
