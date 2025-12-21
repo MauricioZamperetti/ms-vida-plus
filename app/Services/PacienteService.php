@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Exception;
+use Illuminate\Support\Facades\Log;
 
 class PacienteService
 {
@@ -74,6 +75,13 @@ class PacienteService
             unset($data['password']);
 
             $paciente = $this->repository->create($data);
+
+            Log::info('Novo paciente criado', [
+                'paciente_id' => $paciente->id,
+                'user_id' => $user->id,
+                'email' => $user->email,
+                'cpf' => $data['cpf'],
+            ]);
 
             // Adicionar senha gerada ao retorno para informar ao admin
             $paciente->senha_gerada = $senhaOriginal;

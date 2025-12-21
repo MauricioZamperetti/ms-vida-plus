@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Profissional;
 use App\Repositories\ConsultaRepository;
 use Exception;
+use Illuminate\Support\Facades\Log;
 
 class ConsultaService
 {
@@ -64,8 +65,24 @@ class ConsultaService
                 $data['link'] = null;
             }
 
-            return $this->repository->create($data);
+            $consulta = $this->repository->create($data);
+
+            Log::info('Consulta criada com sucesso', [
+                'consulta_id' => $consulta->id,
+                'paciente_id' => $data['paciente_id'],
+                'profissional_id' => $data['profissional_id'],
+                'empresa_id' => $data['empresa_id'],
+                'data_hora' => $data['data_hora'],
+                'telemedicina' => $data['telemedicina'],
+            ]);
+
+            return $consulta;
         } catch (Exception $e) {
+            Log::error('Erro ao criar consulta', [
+                'paciente_id' => $data['paciente_id'] ?? null,
+                'profissional_id' => $data['profissional_id'] ?? null,
+                'error' => $e->getMessage(),
+            ]);
             throw new Exception($e->getMessage(), (int) $e->getCode());
         }
     }
@@ -168,8 +185,22 @@ class ConsultaService
                 $this->validarConflitoProfissional($profissionalId, $dataHora, $id);
             }
 
-            return $this->repository->update($id, $data);
+            $statusAntigo = $consulta->status;
+            $consultaAtualizada = $this->repository->update($id, $data);
+
+            Log::info('Consulta atualizada', [
+                'consulta_id' => $id,
+                'status_anterior' => $statusAntigo,
+                'status_novo' => $consultaAtualizada->status ?? null,
+                'alteracoes' => array_keys($data),
+            ]);
+
+            return $consultaAtualizada;
         } catch (Exception $e) {
+            Log::error('Erro ao atualizar consulta', [
+                'consulta_id' => $id,
+                'error' => $e->getMessage(),
+            ]);
             throw new Exception($e->getMessage(), (int) $e->getCode());
         }
     }

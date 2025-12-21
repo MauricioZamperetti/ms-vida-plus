@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreReceitaRequest;
 use App\Services\ReceitaService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Log;
 
 class ReceitaController extends Controller
 {
@@ -54,6 +55,12 @@ class ReceitaController extends Controller
             if (auth()->user()->hasRole('paciente')) {
                 $paciente = auth()->user()->paciente;
                 if (!$paciente || $receita->consulta->paciente_id !== $paciente->id) {
+                    Log::warning('Tentativa de acesso não autorizado a receita', [
+                        'user_id' => auth()->id(),
+                        'receita_id' => $id,
+                        'paciente_id' => $paciente->id ?? null,
+                        'receita_paciente_id' => $receita->consulta->paciente_id,
+                    ]);
                     return response()->json([
                         'success' => false,
                         'message' => 'Você não tem permissão para visualizar esta receita'
@@ -66,6 +73,11 @@ class ReceitaController extends Controller
                 'data' => $receita
             ]);
         } catch (\Exception $e) {
+            Log::error('Erro ao exibir receita', [
+                'receita_id' => $id,
+                'user_id' => auth()->id(),
+                'error' => $e->getMessage(),
+            ]);
             $code = $e->getCode() ?: 500;
             return response()->json([
                 'success' => false,

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Collection;
 use App\Models\Exame;
 use Carbon\Carbon;
 use InvalidArgumentException;
+use Illuminate\Support\Facades\Log;
 
 class ExameService
 {
@@ -27,7 +28,16 @@ class ExameService
         $this->validarHorario($data['data_hora']);
         $this->validarConflitoPaciente($data['paciente_id'], $data['data_hora']);
 
-        return $this->repository->create($data);
+        $exame = $this->repository->create($data);
+
+        Log::info('Exame criado com sucesso', [
+            'exame_id' => $exame->id,
+            'paciente_id' => $data['paciente_id'],
+            'exame_tipo_id' => $data['exame_tipo_id'] ?? null,
+            'data_hora' => $data['data_hora'],
+        ]);
+
+        return $exame;
     }
 
     public function updateExame(int $id, array $data): ?Exame
@@ -44,7 +54,17 @@ class ExameService
         $this->validarHorario($dataHora);
         $this->validarConflitoPaciente($pacienteId, $dataHora, $id);
 
-        return $this->repository->update($id, $data);
+        $statusAntigo = $exame->status;
+        $exameAtualizado = $this->repository->update($id, $data);
+
+        Log::info('Exame atualizado', [
+            'exame_id' => $id,
+            'status_anterior' => $statusAntigo,
+            'status_novo' => $exameAtualizado->status ?? null,
+            'alteracoes' => array_keys($data),
+        ]);
+
+        return $exameAtualizado;
     }
 
     public function deleteExame(int $id): bool

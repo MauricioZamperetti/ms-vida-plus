@@ -10,6 +10,7 @@ use App\Http\Requests\UpdateExameStatusRequest;
 use App\Services\ExameStatusService;
 use Illuminate\Http\JsonResponse;
 use InvalidArgumentException;
+use Illuminate\Support\Facades\Log;
 
 class ExameController extends Controller
 {
@@ -71,6 +72,12 @@ class ExameController extends Controller
         if (auth()->user()->hasRole('paciente')) {
             $paciente = auth()->user()->paciente;
             if (!$paciente || $exame->paciente_id !== $paciente->id) {
+                Log::warning('Tentativa de acesso não autorizado a exame', [
+                    'user_id' => auth()->id(),
+                    'exame_id' => $id,
+                    'paciente_id' => $paciente->id ?? null,
+                    'exame_paciente_id' => $exame->paciente_id,
+                ]);
                 return response()->json([
                     'success' => false,
                     'message' => 'Você não tem permissão para visualizar este exame'

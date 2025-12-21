@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Exception;
+use Illuminate\Support\Facades\Log;
 
 class ProfissionalService
 {
@@ -77,6 +78,14 @@ class ProfissionalService
             unset($data['password']);
 
             $profissional = $this->repository->create($data);
+
+            Log::info('Novo profissional criado', [
+                'profissional_id' => $profissional->id,
+                'user_id' => $user->id,
+                'email' => $user->email,
+                'cpf' => $data['cpf'],
+                'especialidades' => $data['especialidades'] ?? [],
+            ]);
 
             // Adicionar senha gerada ao retorno para informar ao admin
             $profissional->senha_gerada = $senhaOriginal;

@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 
 class AuthController extends Controller
 {
@@ -42,12 +43,23 @@ class AuthController extends Controller
 
             $token = $user->createToken('auth_token')->plainTextToken;
 
+            Log::info('Novo usuário registrado', [
+                'user_id' => $user->id,
+                'email' => $user->email,
+                'ip' => request()->ip(),
+            ]);
+
             return response()->json([
                 'message' => 'Usuário registrado com sucesso',
                 'user' => $user,
                 'token' => $token,
             ], 201);
         } catch (\Exception $e) {
+            Log::error('Erro ao registrar usuário', [
+                'email' => $validated['email'],
+                'error' => $e->getMessage(),
+                'ip' => request()->ip(),
+            ]);
             return response()->json([
                 'message' => 'Erro ao registrar usuário',
                 'error' => $e->getMessage(),
@@ -73,12 +85,22 @@ class AuthController extends Controller
             $user = User::where('email', $credentials['email'])->first();
 
             if (!$user || !Hash::check($credentials['password'], $user->password)) {
+                Log::warning('Tentativa de login com credenciais inválidas', [
+                    'email' => $credentials['email'],
+                    'ip' => request()->ip(),
+                ]);
                 return response()->json([
                     'message' => 'Email ou senha inválidos',
                 ], 401);
             }
 
             $token = $user->createToken('auth_token')->plainTextToken;
+
+            Log::info('Login realizado com sucesso', [
+                'user_id' => $user->id,
+                'email' => $user->email,
+                'ip' => request()->ip(),
+            ]);
 
             return response()->json([
                 'message' => 'Login realizado com sucesso',
@@ -88,6 +110,11 @@ class AuthController extends Controller
                 'permissions' => $user->getPermissionNames(),
             ], 200);
         } catch (\Exception $e) {
+            Log::error('Erro ao fazer login', [
+                'email' => $credentials['email'],
+                'error' => $e->getMessage(),
+                'ip' => request()->ip(),
+            ]);
             return response()->json([
                 'message' => 'Erro ao fazer login',
                 'error' => $e->getMessage(),
@@ -128,12 +155,23 @@ class AuthController extends Controller
     public function logout(): JsonResponse
     {
         try {
+            $user = auth()->user();
             auth()->user()->tokens()->delete();
+
+            Log::info('Logout realizado com sucesso', [
+                'user_id' => $user->id,
+                'email' => $user->email,
+                'ip' => request()->ip(),
+            ]);
 
             return response()->json([
                 'message' => 'Logout realizado com sucesso',
             ], 200);
         } catch (\Exception $e) {
+            Log::error('Erro ao fazer logout', [
+                'error' => $e->getMessage(),
+                'ip' => request()->ip(),
+            ]);
             return response()->json([
                 'message' => 'Erro ao fazer logout',
                 'error' => $e->getMessage(),
@@ -171,6 +209,14 @@ class AuthController extends Controller
 
             $token = $user->createToken('auth_token')->plainTextToken;
 
+            Log::info('Novo paciente registrado', [
+                'user_id' => $user->id,
+                'paciente_id' => $paciente->id,
+                'email' => $user->email,
+                'cpf' => $validated['cpf'],
+                'ip' => request()->ip(),
+            ]);
+
             return response()->json([
                 'status' => 'success',
                 'message' => 'Paciente registrado com sucesso',
@@ -182,6 +228,12 @@ class AuthController extends Controller
                 ]
             ], 201);
         } catch (\Exception $e) {
+            Log::error('Erro ao registrar paciente', [
+                'email' => $validated['email'],
+                'cpf' => $validated['cpf'],
+                'error' => $e->getMessage(),
+                'ip' => request()->ip(),
+            ]);
             return response()->json([
                 'status' => 'error',
                 'message' => 'Erro ao registrar paciente',

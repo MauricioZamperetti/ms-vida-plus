@@ -6,6 +6,7 @@ use App\Repositories\ReceitaRepository;
 use App\Models\Consulta;
 use Illuminate\Database\Eloquent\Collection;
 use Exception;
+use Illuminate\Support\Facades\Log;
 
 class ReceitaService
 {
@@ -53,8 +54,21 @@ class ReceitaService
                 throw new Exception('Consulta não encontrada', 404);
             }
 
-            return $this->repository->create($data);
+            $receita = $this->repository->create($data);
+
+            Log::info('Receita criada com sucesso', [
+                'receita_id' => $receita->id,
+                'consulta_id' => $data['consulta_id'],
+                'paciente_id' => $consulta->paciente_id,
+                'profissional_id' => $consulta->profissional_id,
+            ]);
+
+            return $receita;
         } catch (Exception $e) {
+            Log::error('Erro ao criar receita', [
+                'consulta_id' => $data['consulta_id'] ?? null,
+                'error' => $e->getMessage(),
+            ]);
             throw new Exception($e->getMessage(), $e->getCode() ?: 422);
         }
     }

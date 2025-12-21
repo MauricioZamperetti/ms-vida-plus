@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateConsultaRequest;
 use App\Http\Requests\UpdateConsultaStatusRequest;
 use App\Services\ConsultaService;
 use App\Services\ConsultaStatusService;
+use Illuminate\Support\Facades\Log;
 
 class ConsultaController extends Controller
 {
@@ -108,6 +109,12 @@ class ConsultaController extends Controller
             if (auth()->user()->hasRole('paciente')) {
                 $paciente = auth()->user()->paciente;
                 if (!$paciente || $consulta->paciente_id !== $paciente->id) {
+                    Log::warning('Tentativa de acesso não autorizado a consulta', [
+                        'user_id' => auth()->id(),
+                        'consulta_id' => $id,
+                        'paciente_id' => $paciente->id ?? null,
+                        'consulta_paciente_id' => $consulta->paciente_id,
+                    ]);
                     return response()->json([
                         'status' => 'error',
                         'message' => 'Você não tem permissão para visualizar esta consulta'
@@ -118,6 +125,12 @@ class ConsultaController extends Controller
             elseif (auth()->user()->hasRole('profissional')) {
                 $profissional = auth()->user()->profissional;
                 if (!$profissional || $consulta->profissional_id !== $profissional->id) {
+                    Log::warning('Tentativa de acesso não autorizado a consulta', [
+                        'user_id' => auth()->id(),
+                        'consulta_id' => $id,
+                        'profissional_id' => $profissional->id ?? null,
+                        'consulta_profissional_id' => $consulta->profissional_id,
+                    ]);
                     return response()->json([
                         'status' => 'error',
                         'message' => 'Você não tem permissão para visualizar esta consulta'
