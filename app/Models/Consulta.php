@@ -4,9 +4,11 @@ namespace App\Models;
 
 use App\Enums\StatusAgendamento;
 use Illuminate\Database\Eloquent\Model;
+use OwenIt\Auditing\Contracts\Auditable;
 
-class Consulta extends Model
+class Consulta extends Model implements Auditable
 {
+    use \OwenIt\Auditing\Auditable;
     protected $fillable = [
         'paciente_id',
         'profissional_id',

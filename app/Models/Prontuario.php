@@ -5,9 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use OwenIt\Auditing\Contracts\Auditable;
 
-class Prontuario extends Model
+class Prontuario extends Model implements Auditable
 {
+    use HasFactory, \OwenIt\Auditing\Auditable;
     use HasFactory;
 
     protected $fillable = [
